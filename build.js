@@ -22,6 +22,7 @@ const POPULAR = ['thanks', 'hello', 'how-much', 'restroom', 'sorry', 'this-one',
 // 2026-11-04: 언어별 표현 페이지(/ja/thanks/ 등)는 카드 한 장 + 틀 문구라 /phrase/·언어 페이지와 거의 같다.
 // 현지 팁(note)이 글자 NOTE_MIN자 이상일 때만 색인, 나머지는 noindex,follow + 사이트맵 제외(주소는 그대로 열림)
 const NOTE_MIN = 20;
+const LANG_PHRASE_NOINDEX = true; // 2026-12-06 애드센스 재심사 대비: 언어별 표현 페이지 전부 검색 제외(/phrase/·언어 페이지만 색인). 되돌리려면 false
 
 // ---------- 데이터 ----------
 const phrases = fs.readFileSync(path.join(ROOT, 'data/phrases.tsv'), 'utf8').trim().split('\n').slice(1)
@@ -180,7 +181,7 @@ ${faqHtml(qs)}
       [`'${r.kr}' 발음은 어떻게 들어요?`, `이 페이지의 ▶ 듣기 버튼을 누르면 브라우저 ${L.name} 음성으로 읽어 줍니다. 🐢 천천히 버튼은 느린 속도로 들려줘요.`],
     ];
     emit(`/${L.code}/${p.id}/`, page({
-      url: `/${L.code}/${p.id}/`, title: `${L.name}로 '${p.ko}' — ${r.kr} 발음·듣기`, noindex: (r.note || '').replace(/[\s\p{P}\p{S}]/gu, '').length < NOTE_MIN,
+      url: `/${L.code}/${p.id}/`, title: `${L.name}로 '${p.ko}' — ${r.kr} 발음·듣기`, noindex: LANG_PHRASE_NOINDEX || (r.note || '').replace(/[\s\p{P}\p{S}]/gu, '').length < NOTE_MIN,
       desc: `${L.name}로 '${p.ko}'는 ${r.text}${rom(r) ? `(${r.roman})` : ''}, 한국어 발음은 '${r.kr}'. ${p.cat} 상황에서 쓰는 ${L.name} 표현을 음성으로 들어 보세요.${r.note ? ' ' + r.note : ''}`.slice(0, 160),
       head: crumbs([['홈', '/'], [L.name, `/${L.code}/`], [p.ko, `/${L.code}/${p.id}/`]]) + faq(qs),
       body: `<nav class="bc"><a href="/">홈</a> › <a href="/${L.code}/">${L.name}</a> › <a href="/${L.code}/#c-${p.cat}">${p.cat}</a></nav>
